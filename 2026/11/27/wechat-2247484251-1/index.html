@@ -1,0 +1,278 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.13"><title>12k星的AI家教项目：我们能学到什么 | 中龄程序猿</title><meta name="description" content="大多数AI家教讲完就问“明白了吗”，其实不知道你站在哪。拆解12k星的LearnHarness：它怎么测量、规划、提问、停下来等你回答，以及哪三个设计能搬到你的项目。"><link rel="canonical" href="https://www.shanruifeng.win/2026/11/27/wechat-2247484251-1/"><link rel="icon" href="/favicon.svg?v=0f9b8e" type="image/svg+xml"><link rel="icon" href="/favicon.ico?v=0f9b8e" sizes="any"><link rel="icon" href="/favicon.png?v=0f9b8e" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=0f9b8e" sizes="180x180"><link rel="alternate" type="application/rss+xml" title="中龄程序猿 RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:site_name" content="中龄程序猿"><meta property="og:title" content="12k星的AI家教项目：我们能学到什么 | 中龄程序猿"><meta property="og:description" content="大多数AI家教讲完就问“明白了吗”，其实不知道你站在哪。拆解12k星的LearnHarness：它怎么测量、规划、提问、停下来等你回答，以及哪三个设计能搬到你的项目。"><meta property="og:url" content="https://www.shanruifeng.win/2026/11/27/wechat-2247484251-1/"><meta property="og:image" content="https://www.shanruifeng.win/images/wechat/wechat-2247484251-1/cover.jpg"><meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="12k星的AI家教项目：我们能学到什么 | 中龄程序猿"><meta name="twitter:description" content="大多数AI家教讲完就问“明白了吗”，其实不知道你站在哪。拆解12k星的LearnHarness：它怎么测量、规划、提问、停下来等你回答，以及哪三个设计能搬到你的项目。"><meta name="twitter:image" content="https://www.shanruifeng.win/images/wechat/wechat-2247484251-1/cover.jpg"><meta name="theme-color" content="#ffffff"><style>
+html:root{--accent:#0f9b8e;--accent-strong:#0b7f72;--accent-ink:#0b5a51;--accent-soft:#e3f5f1;--accent-on:#052925;}
+html[data-theme="dark"]{--accent:#21b8a6;--accent-strong:#5fe0d0;--accent-ink:#7fe8db;--accent-soft:#12302c;--accent-on:#052925;}
+</style><script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          const theme = saved === 'dark' ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', theme === 'dark' ? '#0d1117' : '#ffffff');
+        } catch {}
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"中龄程序猿","url":"https://www.shanruifeng.win","description":"Aaron 的技术博客：数据平台、搜索推荐、大模型与工程实践。","author":{"@type":"Person","name":"Aaron","url":"https://www.shanruifeng.win/about/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"12k星的AI家教项目：我们能学到什么","description":"大多数AI家教讲完就问“明白了吗”，其实不知道你站在哪。拆解12k星的LearnHarness：它怎么测量、规划、提问、停下来等你回答，以及哪三个设计能搬到你的项目。","datePublished":"2026-11-27T11:30:00.000Z","dateModified":"2026-11-27T11:30:00.000Z","author":{"@type":"Person","name":"Aaron","url":"https://www.shanruifeng.win/about/"},"publisher":{"@type":"Organization","name":"中龄程序猿"},"mainEntityOfPage":"https://www.shanruifeng.win/2026/11/27/wechat-2247484251-1/","image":"https://www.shanruifeng.win/images/wechat/wechat-2247484251-1/cover.jpg","articleSection":"大模型","keywords":"大模型,AI,公众号"}</script><link rel="stylesheet" href="/_astro/_slug_.BNLSuGWh.css"><link rel="stylesheet" href="/_astro/BaseLayout.DKd9XlC3.css"></head><body><a class="skip-link" href="#main">跳到正文</a><header class="site-header" data-pagefind-ignore><div class="container site-header__inner"><a class="brand" href="/" aria-label="中龄程序猿 首页"><span>中龄程序猿</span></a><nav class="nav" id="site-nav" aria-label="主导航"><a class="nav__link" href="/">首页</a><a class="nav__link" href="/archives/">归档</a><a class="nav__link" href="/categories/">分类</a><a class="nav__link" href="/tags/">标签</a><a class="nav__link" href="/about/">关于</a><a class="nav__link" href="/reading/">读书</a><a class="nav__link" href="/love/">爱情</a></nav><div class="header-actions"><a class="icon-button" href="/search/" aria-label="搜索"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></a><button class="icon-button theme-toggle" type="button" aria-label="切换至深色模式" title="切换至深色模式" data-theme-toggle><span class="theme-toggle__sun"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-toggle__moon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button><button class="icon-button nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="site-nav" data-nav-toggle><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button></div></div></header><script type="module">var e=document.querySelector(`[data-nav-toggle]`),t=document.body;e?.addEventListener(`click`,()=>{let n=t.classList.toggle(`nav-open`);e.setAttribute(`aria-expanded`,String(n)),e.setAttribute(`aria-label`,n?`关闭菜单`:`打开菜单`)}),document.querySelectorAll(`#site-nav a`).forEach(n=>{n.addEventListener(`click`,()=>{t.classList.remove(`nav-open`),e?.setAttribute(`aria-expanded`,`false`)})});</script><script type="module">var e=document.documentElement,t=document.querySelector(`[data-theme-toggle]`),n=()=>{let n=e.dataset.theme===`dark`,r=n?`切换至浅色模式`:`切换至深色模式`;t?.setAttribute(`aria-label`,r),t?.setAttribute(`title`,r),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,n?`#0d1117`:`#ffffff`)};t?.addEventListener(`click`,()=>{let t=e.dataset.theme===`dark`?`light`:`dark`;e.dataset.theme=t,e.style.colorScheme=t;try{localStorage.setItem(`theme`,t)}catch{}n()}),n();</script><main id="main"><article class="article-page" data-pagefind-body><div class="container"><nav class="breadcrumbs" aria-label="面包屑" data-pagefind-ignore><a href="/">首页</a><span class="breadcrumbs__sep" aria-hidden="true">/</span><a href="/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">大模型</a><span class="breadcrumbs__sep" aria-hidden="true">/</span><span class="breadcrumbs__current" aria-current="page">12k星的AI家教项目：我们能学到什么</span></nav><div class="article-grid"><div class="article-shell"><header class="article-header"><a class="article-header__category" href="/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">大模型</a><h1 class="article-title">12k星的AI家教项目：我们能学到什么</h1><p class="article-desc">大多数AI家教讲完就问“明白了吗”，其实不知道你站在哪。拆解12k星的LearnHarness：它怎么测量、规划、提问、停下来等你回答，以及哪三个设计能搬到你的项目。</p><div class="article-meta"><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Aaron</span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><time datetime="2026-11-27T11:30:00.000Z">2026-11-27</time></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>10 分钟阅读</span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>大模型 · AI · 公众号</span></div></header><figure class="article-cover"><img src="/images/wechat/wechat-2247484251-1/cover.jpg" alt="12k星的AI家教项目：我们能学到什么"></figure><details class="article-toc-mobile"><summary>目录<span>15 节</span></summary><ul><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#它是什么">它是什么</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#先把一节课的全貌看一眼">先把一节课的全貌看一眼</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#关键组件">关键组件</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-3"><a href="#三个agent三个岗位">三个agent，三个岗位</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-3"><a href="#一节课的骨架计划图和检查点">一节课的骨架：计划图和检查点</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-3"><a href="#记录是唯一真相ui和模型看到的是两个视图">记录是唯一真相，UI和模型看到的是两个视图</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-3"><a href="#知识图谱课后才建">知识图谱：课后才建</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#关键细节">关键细节</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-3"><a href="#为什么probe没有nodeidquiz必须有">为什么probe没有nodeId，quiz必须有</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-3"><a href="#为什么问题要返回terminate">为什么问题要返回terminate</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-3"><a href="#为什么压缩不删历史">为什么压缩不删历史</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-3"><a href="#为什么图谱用指纹做增量">为什么图谱用指纹做增量</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#代价与边界">代价与边界</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#哪三个设计可以搬走">哪三个设计可以搬走</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#一句话总结">一句话总结</a></li></ul></details><div class="article-content"><div class="prose"><p>你一定遇到过这种时刻：让AI讲一个概念，它从定义讲到公式，再列三条注意事项，最后问一句“明白了吗”。</p>
+<p>你回“明白了”，其实只是听懂了它的措辞。</p>
+<p>问题不在它讲得不好，而在它不知道你站在哪。它没有测过你，也没有在你回答之后停下来的机制。</p>
+<p>GitHub上有个12k星的项目叫LearnHarness，做的就是这件事：把“教”拆成一套Agent能执行的状态机。</p>
+<p>这篇按一个顺序走：它是什么，一节课的全貌，几个关键组件，几处关键细节，最后是哪部分能搬走。</p>
+<h2 id="它是什么">它是什么</h2>
+<p>LearnHarness是一个桌面应用，不是网页课程平台。</p>
+<p>数据存在本地，模型由你自己接：API key、ChatGPT/Copilot/Grok订阅、Claude Code CLI，或者一个OpenAI兼容的本地端点。</p>
+<p>它只有两种会话：教（teach）和练（practice）。</p>
+<p>教的会话里，模型先测你再教你；练的会话里，模型只出题、给提示、收尾。</p>
+<p>三个agent对应三种任务：Prober测量，Teacher规划与主讲，Practitioner带练习。</p>
+<p>它没有自己写agent loop，用的是Pi（<code>@earendil-works/pi-agent-core</code>）；LearnHarness自己只做教学这一层。</p>
+<p>项目是AGPL-3.0，桌面版支持macOS、Windows、Linux。</p>
+<p>它可以在本地跑，三步：<code>npm ci</code>、<code>npm run plugins:setup</code>、<code>npm run dev</code>。</p>
+<p>我在Node24.18上跑通了浏览器模式，5550个测试里5546个通过；桌面版第一次启动时才下载Electron。</p>
+<p><img src="/images/wechat/wechat-2247484251-1/01.png" alt="图片 1"></p>
+<p>首次启动界面</p>
+<h2 id="先把一节课的全貌看一眼">先把一节课的全貌看一眼</h2>
+<p>一节课从一句“我想搞懂梯度下降”开始，走五步。</p>
+<p><strong>1.测量。</strong> Prober出题，找你会从哪里推、在哪里断；问清目标；最后交一份按依赖链组织的评估。</p>
+<p><strong>2.规划。</strong> Teacher画一张依赖图，节点是“斜率”“方向”“步长”这类地标；给你看，等你说行或改。</p>
+<p><strong>3.教学。</strong> 先让你预测，再讲解，再检查；一步一检查，错了先修这一步，再往下。</p>
+<p><strong>4.练习。</strong> 另开一个practice会话；一次一道题，先提交解答再出题，提示一级一级给，收尾时揭示解答。</p>
+<p><strong>5.课后。</strong> 把教师正文抽成命题和推理链，写进图谱；下一次教学或练习读它。</p>
+<p>这五步不是五个产品模块，而是一条状态机：每个问题一提出，当前这一轮就结束；你回答后，下一轮从记录里接着跑。</p>
+<p>三个agent也不是同时在线：Prober和Teacher是同一节课的先后两个阶段，Practitioner在另一个练习会话里。</p>
+<p><img src="/images/wechat/wechat-2247484251-1/02.png" alt="图片 2"></p>
+<p>一节课的状态机</p>
+<h2 id="关键组件">关键组件</h2>
+<h3 id="三个agent三个岗位">三个agent，三个岗位</h3>
+<p><strong>Prober是开课前的测量员。</strong> 它用<code>probe</code>/<code>recall</code>一层层往上问、往下退，找到边界；用<code>ask_user_question</code>澄清目标；结束时用<code>probe_done</code>交评估。</p>
+<p>它没有<code>nodeId</code>可用，因为计划还没画。</p>
+<p><strong>Teacher是规划者和主讲。</strong> 它拿到评估后先<code>plan_init</code>画计划图，再按节点讲课。</p>
+<p>它的<code>quiz</code>/<code>explain</code>都必须带<code>nodeId</code>；<code>quiz</code>还分<code>predict</code>和<code>check</code>。它可以把research、PDF、demo、visual丢给后台。</p>
+<p><strong>Practitioner是练习会话里的教练。</strong> 它不在教学交接链上，而是另一种会话，从第一轮就直接构造。</p>
+<p>它没有计划工具，也没有<code>quiz</code>/<code>explain</code>那套教学工具，核心只有<code>problem</code>和<code>conclude</code>：先提交解答再出题，一次只能有一道没结束的题，收尾时揭示解答。</p>
+<p>练习结果不进图谱。</p>
+<p>三者的联系，看它们共享什么：</p>
+<ul>
+<li>
+<p>共享记录格式、每一轮的处理流程、持久化/恢复/压缩、模型配置。</p>
+</li>
+<li>
+<p>不共享提示词、工具清单和教学计划。Prober和Teacher共用一份教学记录；Practitioner有自己的练习记录，只读同一张图谱。</p>
+</li>
+<li>
+<p>每一轮只重建当前该出场的agent。Prober的<code>probe_done</code>成功，下一轮构造Teacher；练习则是新建会话，不走这个交接。</p>
+</li>
+</ul>
+<h3 id="一节课的骨架计划图和检查点">一节课的骨架：计划图和检查点</h3>
+<p><code>plan_init</code>写的是一张有向无环图，不是课时目录。节点是结构地标，边是“先懂A，才能懂B”。</p>
+<p>服务端用纯代码校验：id唯一、端点存在、无环。校验不过，就把具体问题返回给模型重试。</p>
+<p>教学节奏是：预测（不设选项）→讲解→检查（收在按钮后）→回答→修复或前进。</p>
+<p>一步一检查，错误在发生的那一步就被发现。如果讲完五个节点再考，错误会埋在下面，修复要拆掉一整段结构。</p>
+<p><code>nodeId</code>只表示“这个问题关于哪个节点”，不表示“这个节点完成了”。没有已完成清单，也没有掌握度字段。</p>
+<p>计划可以随时整体重写：理解变了，就重新<code>plan_init</code>，不是在旧图上打补丁。</p>
+<h3 id="记录是唯一真相ui和模型看到的是两个视图">记录是唯一真相，UI和模型看到的是两个视图</h3>
+<p>记录存的是Pi的原生消息，加一个应用自己的id，再加一些标记。</p>
+<p>模型看到的是<code>toLlmMessages</code>：去掉应用元数据、把标记转成用户消息、按压缩标记裁掉旧历史、给悬空的工具调用补一个“被中断”的结果。</p>
+<p>UI看到的是<code>projectView</code>：按步骤分组、生成问题面板、恢复历史选项的字母和顺序、从<code>plan_init</code>返回的details字段里读最新的计划树。</p>
+<p>压缩只改模型看到的视图，不删记录里的历史；具体怎么裁，放到后面的细节里说。</p>
+<p>这套分离让恢复、重放、换模型、插件渲染、外部读取都不打架。代价是两套视图要同步演进。</p>
+<p><img src="/images/wechat/wechat-2247484251-1/03.png" alt="图片 3"></p>
+<p>运行时分层</p>
+<h3 id="知识图谱课后才建">知识图谱：课后才建</h3>
+<p>教学过程中画的计划图是这节课的脚手架，不是长期知识。</p>
+<p>长期知识是另一条管线，课后才跑：</p>
+<ol>
+<li>
+<p>只取教师正文，判断哪些内容还没抽过。</p>
+</li>
+<li>
+<p>Extractor（抽取器）读原文，提交命题和推理链；每条命题必须带<code>messageId</code>。</p>
+</li>
+<li>
+<p>Auditor（审计器）只看命题和当前图，用BM25找候选，判断新命题是不是旧节点。</p>
+</li>
+<li>
+<p>Merger（合并器）是纯代码：解析id、合并出处、按“排序前提>结论”去重、删冗余链。</p>
+</li>
+</ol>
+<p>为什么不在教学时同步写？因为教学时临时总结出来的命题是“这一节课”相对的，而判断两条命题是不是同一条，必须看到全局图。</p>
+<p>同步写会把全局去重压进教学这一轮，既拖慢教学，也让模型分心。</p>
+<p>图谱的定位不是掌握度评分，而是给下一次会话复用的结构化上下文。</p>
+<p><img src="/images/wechat/wechat-2247484251-1/04.png" alt="图片 4"></p>
+<p>图谱抽取管线</p>
+<h2 id="关键细节">关键细节</h2>
+<p>上面是骨架。下面挑四处最容易被忽略、但决定系统行为的细节。</p>
+<p>这四处细节，正好对应前面四个判断：阶段靠schema，暂停靠terminate，压缩靠标记，增量靠指纹。</p>
+<h3 id="为什么probe没有nodeidquiz必须有">为什么probe没有nodeId，quiz必须有</h3>
+<p>两个工具都能出选择题，但schema（工具参数的结构定义）不同：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">//</span><span style="color:#9ECBFF"> src/core/question-core.ts（删节）</span></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> const quizInputObject = Type.Object({</span></span>
+<span class="line"><span style="color:#79B8FF">  type</span><span style="color:#9ECBFF">:</span><span style="color:#9ECBFF"> predictCheckType,</span><span style="color:#9ECBFF">        //</span><span style="color:#9ECBFF"> "predict"</span><span style="color:#F97583"> |</span><span style="color:#B392F0"> "check"</span><span style="color:#B392F0">，必填</span></span>
+<span class="line"><span style="color:#B392F0">  nodeId:</span><span style="color:#9ECBFF"> Type.String</span><span style="color:#E1E4E8">({ ... }),  // 必填，必须是计划树里的节点</span></span>
+<span class="line"><span style="color:#79B8FF">  ..</span><span style="color:#9ECBFF">.quizInputBase.properties,</span></span>
+<span class="line"><span style="color:#E1E4E8">});</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#B392F0">//</span><span style="color:#9ECBFF"> probe</span><span style="color:#9ECBFF"> 的</span><span style="color:#9ECBFF"> schema</span><span style="color:#9ECBFF"> 里没有</span><span style="color:#9ECBFF"> nodeId，也没有</span><span style="color:#9ECBFF"> type</span></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> const probeQuizInputSchema = quizInputBase;</span></span></code></pre>
+<p>源码注释里记了一次真实事故：早期两个工具都叫<code>quiz</code>，Prober用完后，模型把probe的填法直接套到了quiz上，第一次教学quiz就漏了<code>nodeId</code>。</p>
+<p>后来作者把工具改名，让两个阶段的边界在对话记录里看得见。</p>
+<p>这个改动不大，但约束的位置很关键：模型会不会漏字段，不靠提示词里写“请务必填写”，靠schema里有没有这个字段、服务端校验会不会拒绝。</p>
+<p>字段顺序也有讲究。<code>type</code>和<code>nodeId</code>放在最前面。源码注释说，GLM-5.3在一次调用很长时，会把排在内容字段后面的必填字段丢掉。</p>
+<p>先让它承诺节点和题型，再写题目。</p>
+<p>这类细节看起来像偏执，实际是agent工程的日常：模型的错误有固定套路，你把这条路堵住，它才稳定。</p>
+<h3 id="为什么问题要返回terminate">为什么问题要返回terminate</h3>
+<p>大多数AI家教的交互是：模型讲完，问一句“明白了吗”，然后继续讲。问题悬在对话里，没有状态。</p>
+<p>LearnHarness把问题做成一次工具调用，然后让这次调用结束这一轮：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">//</span><span style="color:#9ECBFF"> src/agent/tool-execute.ts</span></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> function questionResult(): AgentToolResult</span><span style="color:#F97583">&#x3C;</span><span style="color:#E1E4E8">null</span><span style="color:#F97583">></span><span style="color:#E1E4E8"> {</span></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#9ECBFF"> {</span></span>
+<span class="line"><span style="color:#B392F0">    content:</span><span style="color:#E1E4E8"> [{ </span><span style="color:#79B8FF">type</span><span style="color:#9ECBFF">:</span><span style="color:#9ECBFF"> "text",</span><span style="color:#9ECBFF"> text:</span><span style="color:#9ECBFF"> "Question posed — the turn ends here; the learner's graded answer arrives as this call's result."</span><span style="color:#9ECBFF"> }],</span></span>
+<span class="line"><span style="color:#B392F0">    details:</span><span style="color:#9ECBFF"> null,</span></span>
+<span class="line"><span style="color:#B392F0">    terminate:</span><span style="color:#79B8FF"> true</span><span style="color:#9ECBFF">,</span></span>
+<span class="line"><span style="color:#E1E4E8">  };</span></span>
+<span class="line"><span style="color:#E1E4E8">}</span></span></code></pre>
+<p><code>terminate: true</code>的意思是：问题一出，agent loop停在这里。</p>
+<p>学习者的答案会作为这次工具调用的返回值（<code>toolResult</code>）回来，不走普通聊天消息那条路。</p>
+<p>这解决了四个麻烦：</p>
+<ol>
+<li>
+<p>学习者可以想十分钟、关掉页面、第二天再答；记录停在“未回答的调用”上，不需要保持连接。</p>
+</li>
+<li>
+<p>下一轮从记录重建agent，天然恢复，不需要把上下文塞进内存。</p>
+</li>
+<li>
+<p>答题期间任何新输入会被409（冲突）挡住，状态机不会被打断。</p>
+</li>
+<li>
+<p>测试不需要模拟长连接，只要构造记录和输入事件。</p>
+</li>
+</ol>
+<p>代价是：一轮不能跨越人的回答。跨小时的流程需要外部调度，不能靠一个长连接硬等。</p>
+<p>练习会话也一样。<code>problem</code>出题后返回<code>terminate</code>；<code>conclude</code>不终止，因为收尾之后还要在同一轮里揭示解答。</p>
+<h3 id="为什么压缩不删历史">为什么压缩不删历史</h3>
+<p>压缩不删历史。它追加一个<code>compaction</code>标记，记下摘要和<code>firstKeptMessageId</code>；模型看到的是“摘要+切割点之后的原文”。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">//</span><span style="color:#9ECBFF"> src/core/compaction.ts（删节）</span></span>
+<span class="line"><span style="color:#F97583">export</span><span style="color:#E1E4E8"> function newCompactionMarker(</span><span style="color:#B392F0">summary:</span><span style="color:#9ECBFF"> string,</span><span style="color:#9ECBFF"> details:</span><span style="color:#9ECBFF"> CompactionDetails</span><span style="color:#E1E4E8">): LhMarkerMessage {</span></span>
+<span class="line"><span style="color:#F97583">  return</span><span style="color:#9ECBFF"> {</span></span>
+<span class="line"><span style="color:#B392F0">    id:</span><span style="color:#9ECBFF"> newMessageId</span><span style="color:#E1E4E8">()</span><span style="color:#9ECBFF">,</span></span>
+<span class="line"><span style="color:#B392F0">    role:</span><span style="color:#9ECBFF"> "custom",</span></span>
+<span class="line"><span style="color:#B392F0">    customType:</span><span style="color:#9ECBFF"> "compaction",</span></span>
+<span class="line"><span style="color:#B392F0">    content:</span><span style="color:#B392F0"> `${COMPACTED_HISTORY_HEADER}\n\n${summary.trim</span><span style="color:#E1E4E8">()}</span><span style="color:#9ECBFF">`</span><span style="color:#B392F0">,</span></span>
+<span class="line"><span style="color:#B392F0">    details,</span><span style="color:#9ECBFF"> // 包含 firstKeptMessageId</span></span>
+<span class="line"><span style="color:#B392F0">    display:</span><span style="color:#79B8FF"> true</span><span style="color:#9ECBFF">,</span></span>
+<span class="line"><span style="color:#B392F0">    timestamp:</span><span style="color:#9ECBFF"> Date.now(),</span></span>
+<span class="line"><span style="color:#9ECBFF">  };</span></span>
+<span class="line"><span style="color:#9ECBFF">}</span></span></code></pre>
+<p>原始消息永远在记录里。这样你能审计、能回滚、能在换模型后重新裁剪。</p>
+<p>如果压缩直接删消息，回答到一半退出、切换模型、排查一次错误回复，都会变得很难。</p>
+<h3 id="为什么图谱用指纹做增量">为什么图谱用指纹做增量</h3>
+<p>覆盖率用内容指纹：<code>sha256(role+带message id的正文行)</code>。正文一变，只有那条消息重新打开。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="javascript"><code><span class="line"><span style="color:#6A737D">// src/core/coverage.ts（删节）</span></span>
+<span class="line"><span style="color:#F97583">const</span><span style="color:#79B8FF"> h</span><span style="color:#F97583"> =</span><span style="color:#B392F0"> createHash</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"sha256"</span><span style="color:#E1E4E8">);</span></span>
+<span class="line"><span style="color:#E1E4E8">h.</span><span style="color:#B392F0">update</span><span style="color:#E1E4E8">(</span><span style="color:#79B8FF">JSON</span><span style="color:#E1E4E8">.</span><span style="color:#B392F0">stringify</span><span style="color:#E1E4E8">([message.role, </span><span style="color:#B392F0">messageViewLines</span><span style="color:#E1E4E8">(message, message.id, failedOutputCalls)]));</span></span>
+<span class="line"><span style="color:#F97583">return</span><span style="color:#E1E4E8"> h.</span><span style="color:#B392F0">digest</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"hex"</span><span style="color:#E1E4E8">);</span></span></code></pre>
+<p>只取教师正文；学习者的文本、思考、问题、工具结果都不算。</p>
+<p>每批不切消息；超过预算的单条独占一批。一批合并成功，才推进覆盖率检查点；失败只丢当前批。</p>
+<p>文本没变就不重抽，改了哪条只有那条重开。代价是每次触发都要重算整份正文的指纹；收益是崩溃恢复免费，重复抽取结构性不可能。</p>
+<h2 id="代价与边界">代价与边界</h2>
+<p>第一，课后抽取不是免费的。每条来源要多一次全文模型阅读，再加一次审计；图会落后于课程进度。如果业务要求“边说边入库”，这套不合适。</p>
+<p>第二，单进程文件存储没有数据库的保证。它没有跨进程锁，没有事务，不是exactly-once（恰好一次）；一个数据目录只能有一个服务端进程写入。</p>
+<p>个人桌面应用够用，多用户服务不要照搬。</p>
+<p>第三，插件没有沙箱。后端代码和主进程同权限，一个<code>while(true)</code>插件能卡死整个服务端。</p>
+<p>它做的是包完整性：拒绝符号链接、校验清单文件（manifest）、按内容算版本号（revision）、只允许白名单里的静态资源出网。这些防的是包损坏，不是恶意代码。</p>
+<p>什么情况下别用：</p>
+<ul>
+<li>
+<p>你要做团队协作或多租户：它没有登录和租户隔离，浏览器模式默认给本机或可信网络用。</p>
+</li>
+<li>
+<p>你要实时判断学习者掌握了多少：图谱存的是客观命题和推理链，不是能力分数；练习结果按设计不进图。</p>
+</li>
+<li>
+<p>你要运行不可信插件：它明确说插件是“trusted like other local programs”（像其他本地程序一样被信任），没有进程隔离。</p>
+</li>
+<li>
+<p>你不想维护Node、Electron、签名和公证：桌面应用有固定成本，三平台打包不是免费的。</p>
+</li>
+<li>
+<p>你要闭源分发或做SaaS：项目是AGPL-3.0，先看许可，再看代码。</p>
+</li>
+</ul>
+<h2 id="哪三个设计可以搬走">哪三个设计可以搬走</h2>
+<p>第一个，用schema表达阶段，不用提示词求模型别用错字段。Prober没有<code>nodeId</code>，Teacher必须有；命名的背后，是把“什么阶段能做什么”写进了类型。</p>
+<p>第二个，把人工确认、人工回答、人工审批做成“工具调用+终止+结果返回”。问题一提出就结束这一轮，答案作为<code>toolResult</code>进入下一轮。</p>
+<p>审批系统、工单系统、内部运营平台都可以用这个模式。</p>
+<p>第三个，记录与视图分离，加上内容指纹做增量。记录是只追加的事实，UI和模型上下文都是视图；压缩只改视图，不删历史。</p>
+<p>这样换模型、恢复、审计、外部读取都不会互相打架。</p>
+<p>这套东西不必照抄成一个学习App。它更像一张写法清单：先把领域状态机写出来，再选模型和框架。</p>
+<p>我读它，主要是想看几个通用的agent问题——阶段、暂停、记录、长期记忆——在一个具体场景里怎么落地。</p>
+<p>这比看十篇agent框架对比更有用。</p>
+<h2 id="一句话总结">一句话总结</h2>
+<p>它把教学法从提示词搬进了工具参数和每一轮的边界。</p>
+<p>——</p>
+<p>我是Aaron，10年算法工程经验，每周拆一个AI新东西的实现细节。</p>
+<p>关注「AI拆解猿」，每周拆一个AI协议/框架/源码/架构，直到你能自己动手。</p></div><div class="article-source" data-pagefind-ignore>本文首发于微信公众号。原文：<a href="https://mp.weixin.qq.com/s/Z9aOC9j_h1WwK2Og7SF2CQ" target="_blank" rel="noopener noreferrer">查看原文</a></div><div class="article-promo" data-pagefind-ignore><img src="/images/wechat-search-banner.png" alt="微信搜一搜 AI拆解猿" width="640" height="233" loading="lazy"></div><div class="article-tags" data-pagefind-ignore><a class="tag" href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">大模型</a><a class="tag" href="/tags/AI/">AI</a><a class="tag" href="/tags/%E5%85%AC%E4%BC%97%E5%8F%B7/">公众号</a></div><nav class="article-nav" aria-label="上一篇和下一篇" data-pagefind-ignore><a class="article-nav__item" href="/2026/12/02/wechat-2247484260-1/"><span class="article-nav__label">上一篇</span><span class="article-nav__title">0.5B激活参数，百度把一张2048×2048图写成SVG</span></a><a class="article-nav__item article-nav__item--next" href="/2026/11/24/wetype-mac-install-troubleshooting/"><span class="article-nav__label">下一篇</span><span class="article-nav__title">微信输入法Mac版装不上：两段故障的完整排查记录</span></a></nav><section class="related" data-pagefind-ignore><h2 class="related__title">相关阅读</h2><ul class="related__list"><li class="related__item"><a class="related__category" href="/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">大模型</a><a class="related__link" href="/2026/12/02/wechat-2247484260-1/">0.5B激活参数，百度把一张2048×2048图写成SVG</a><span class="related__date">2026-12-02</span></li><li class="related__item"><a class="related__category" href="/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">大模型</a><a class="related__link" href="/2026/11/20/wechat-2247484242-1/">没卡怎么研究大模型，那篇5600赞回答三分之一过时了</a><span class="related__date">2026-11-20</span></li><li class="related__item"><a class="related__category" href="/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">大模型</a><a class="related__link" href="/2026/11/18/wechat-2247484232-1/">Agent该买还是该造，先看数据能不能出内网</a><span class="related__date">2026-11-18</span></li></ul></section><section class="comments" data-pagefind-ignore><h2 class="comments__title">评论</h2><div class="giscus" data-giscus data-config="{&quot;repo&quot;:&quot;aaronshan/aaronshan.github.io&quot;,&quot;repoId&quot;:&quot;MDEwOlJlcG9zaXRvcnk3NTM1Mzk1OA==&quot;,&quot;category&quot;:&quot;Announcements&quot;,&quot;categoryId&quot;:&quot;DIC_kwDOBH3PZs4DLj3h&quot;,&quot;mapping&quot;:&quot;pathname&quot;,&quot;inputPosition&quot;:&quot;bottom&quot;,&quot;lang&quot;:&quot;zh-CN&quot;}"></div><script>
+      (() => {
+        const mount = document.querySelector('[data-giscus]');
+        if (!mount) return;
+
+        const config = JSON.parse(mount.dataset.config || '{}');
+        const theme = () =>
+          document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        let loaded = false;
+
+        const load = () => {
+          if (loaded) return;
+          loaded = true;
+
+          const script = document.createElement('script');
+          script.src = 'https://giscus.app/client.js';
+          script.async = true;
+          script.crossOrigin = 'anonymous';
+
+          const attrs = {
+            'data-repo': config.repo,
+            'data-repo-id': config.repoId,
+            'data-category': config.category,
+            'data-category-id': config.categoryId,
+            'data-mapping': config.mapping || 'pathname',
+            'data-strict': '0',
+            'data-reactions-enabled': '1',
+            'data-emit-metadata': '0',
+            'data-input-position': config.inputPosition || 'top',
+            'data-theme': theme(),
+            'data-lang': config.lang || 'zh-CN',
+            'data-loading': 'lazy',
+          };
+
+          Object.entries(attrs).forEach(([key, value]) => script.setAttribute(key, value));
+          mount.appendChild(script);
+        };
+
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              if (entries.some((entry) => entry.isIntersecting)) {
+                observer.disconnect();
+                load();
+              }
+            },
+            { rootMargin: '300px 0px' }
+          );
+          observer.observe(mount);
+        } else {
+          load();
+        }
+
+        new MutationObserver(() => {
+          const frame = document.querySelector('iframe.giscus-frame');
+          frame?.contentWindow?.postMessage(
+            { giscus: { setConfig: { theme: theme() } } },
+            'https://giscus.app'
+          );
+        }).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['data-theme'],
+        });
+      })();
+    </script></section></div></div><aside class="toc" aria-label="文章目录" data-pagefind-ignore><div class="toc__title">目录</div><ul class="toc__list"><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#它是什么">它是什么</a></li><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#先把一节课的全貌看一眼">先把一节课的全貌看一眼</a></li><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#关键组件">关键组件</a></li><li class="toc__item toc__item--depth-3"><a class="toc__link" href="#三个agent三个岗位">三个agent，三个岗位</a></li><li class="toc__item toc__item--depth-3"><a class="toc__link" href="#一节课的骨架计划图和检查点">一节课的骨架：计划图和检查点</a></li><li class="toc__item toc__item--depth-3"><a class="toc__link" href="#记录是唯一真相ui和模型看到的是两个视图">记录是唯一真相，UI和模型看到的是两个视图</a></li><li class="toc__item toc__item--depth-3"><a class="toc__link" href="#知识图谱课后才建">知识图谱：课后才建</a></li><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#关键细节">关键细节</a></li><li class="toc__item toc__item--depth-3"><a class="toc__link" href="#为什么probe没有nodeidquiz必须有">为什么probe没有nodeId，quiz必须有</a></li><li class="toc__item toc__item--depth-3"><a class="toc__link" href="#为什么问题要返回terminate">为什么问题要返回terminate</a></li><li class="toc__item toc__item--depth-3"><a class="toc__link" href="#为什么压缩不删历史">为什么压缩不删历史</a></li><li class="toc__item toc__item--depth-3"><a class="toc__link" href="#为什么图谱用指纹做增量">为什么图谱用指纹做增量</a></li><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#代价与边界">代价与边界</a></li><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#哪三个设计可以搬走">哪三个设计可以搬走</a></li><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#一句话总结">一句话总结</a></li></ul></aside><script type="module">var e=Array.from(document.querySelectorAll(`.toc__link`)),t=e.map(e=>{let t=decodeURIComponent(e.hash.slice(1));return document.getElementById(t)}).filter(e=>!!e);if(t.length>0){let n=t=>{e.forEach(e=>{e.classList.toggle(`is-active`,decodeURIComponent(e.hash.slice(1))===t)})},r=new IntersectionObserver(e=>{let t=e.filter(e=>e.isIntersecting).sort((e,t)=>e.boundingClientRect.top-t.boundingClientRect.top);t[0]?.target.id&&n(t[0].target.id)},{rootMargin:`-96px 0px -70% 0px`,threshold:[0,1]});t.forEach(e=>r.observe(e))}</script></div></div></article></main><footer class="site-footer" data-pagefind-ignore><div class="container"><p class="footer-line">© 2026 Aaron · 保留所有权利 · Powered by Astro</p></div></footer><button class="back-to-top" type="button" aria-label="回到顶部" data-back-to-top><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button><script type="module">var e=document.querySelector(`[data-back-to-top]`),t=()=>{e?.classList.toggle(`is-visible`,window.scrollY>640)};window.addEventListener(`scroll`,t,{passive:!0}),t(),e?.addEventListener(`click`,()=>{window.scrollTo({top:0,behavior:`smooth`})});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`);t.type=`button`,t.className=`copy-button`,t.textContent=`复制`,t.setAttribute(`aria-label`,`复制代码`),t.addEventListener(`click`,async()=>{let n=e.querySelector(`code`)?.textContent||e.textContent||``;try{await navigator.clipboard.writeText(n),t.textContent=`已复制`,t.classList.add(`is-copied`),window.setTimeout(()=>{t.textContent=`复制`,t.classList.remove(`is-copied`)},1600)}catch{t.textContent=`复制失败`}}),e.appendChild(t)});</script>

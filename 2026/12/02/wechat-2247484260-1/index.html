@@ -1,0 +1,460 @@
+<!DOCTYPE html><html lang="zh-CN" data-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="generator" content="Astro v7.4.13"><title>0.5B激活参数，百度把一张2048×2048图写成SVG | 中龄程序猿</title><meta name="description" content="百度Unlimited-SVG把2048×2048图压成1024个视觉token，再用0.5B激活参数逐token生成SVG；复杂图输出可超1万token。我把它迁到Apple Silicon，MLX解码约为MPS的2.8倍。"><link rel="canonical" href="https://www.shanruifeng.win/2026/12/02/wechat-2247484260-1/"><link rel="icon" href="/favicon.svg?v=0f9b8e" type="image/svg+xml"><link rel="icon" href="/favicon.ico?v=0f9b8e" sizes="any"><link rel="icon" href="/favicon.png?v=0f9b8e" type="image/png" sizes="32x32"><link rel="apple-touch-icon" href="/apple-touch-icon.png?v=0f9b8e" sizes="180x180"><link rel="alternate" type="application/rss+xml" title="中龄程序猿 RSS" href="/rss.xml"><meta property="og:type" content="article"><meta property="og:site_name" content="中龄程序猿"><meta property="og:title" content="0.5B激活参数，百度把一张2048×2048图写成SVG | 中龄程序猿"><meta property="og:description" content="百度Unlimited-SVG把2048×2048图压成1024个视觉token，再用0.5B激活参数逐token生成SVG；复杂图输出可超1万token。我把它迁到Apple Silicon，MLX解码约为MPS的2.8倍。"><meta property="og:url" content="https://www.shanruifeng.win/2026/12/02/wechat-2247484260-1/"><meta property="og:image" content="https://www.shanruifeng.win/images/wechat/wechat-2247484260-1/cover.jpg"><meta property="og:locale" content="zh_CN"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="0.5B激活参数，百度把一张2048×2048图写成SVG | 中龄程序猿"><meta name="twitter:description" content="百度Unlimited-SVG把2048×2048图压成1024个视觉token，再用0.5B激活参数逐token生成SVG；复杂图输出可超1万token。我把它迁到Apple Silicon，MLX解码约为MPS的2.8倍。"><meta name="twitter:image" content="https://www.shanruifeng.win/images/wechat/wechat-2247484260-1/cover.jpg"><meta name="theme-color" content="#ffffff"><style>
+html:root{--accent:#0f9b8e;--accent-strong:#0b7f72;--accent-ink:#0b5a51;--accent-soft:#e3f5f1;--accent-on:#052925;}
+html[data-theme="dark"]{--accent:#21b8a6;--accent-strong:#5fe0d0;--accent-ink:#7fe8db;--accent-soft:#12302c;--accent-on:#052925;}
+</style><script>
+      (() => {
+        try {
+          const saved = localStorage.getItem('theme');
+          const theme = saved === 'dark' ? 'dark' : 'light';
+          document.documentElement.dataset.theme = theme;
+          document.documentElement.style.colorScheme = theme;
+          document
+            .querySelector('meta[name="theme-color"]')
+            ?.setAttribute('content', theme === 'dark' ? '#0d1117' : '#ffffff');
+        } catch {}
+      })();
+    </script><script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"中龄程序猿","url":"https://www.shanruifeng.win","description":"Aaron 的技术博客：数据平台、搜索推荐、大模型与工程实践。","author":{"@type":"Person","name":"Aaron","url":"https://www.shanruifeng.win/about/"}}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"0.5B激活参数，百度把一张2048×2048图写成SVG","description":"百度Unlimited-SVG把2048×2048图压成1024个视觉token，再用0.5B激活参数逐token生成SVG；复杂图输出可超1万token。我把它迁到Apple Silicon，MLX解码约为MPS的2.8倍。","datePublished":"2026-12-02T11:53:27.000Z","dateModified":"2026-12-02T11:53:27.000Z","author":{"@type":"Person","name":"Aaron","url":"https://www.shanruifeng.win/about/"},"publisher":{"@type":"Organization","name":"中龄程序猿"},"mainEntityOfPage":"https://www.shanruifeng.win/2026/12/02/wechat-2247484260-1/","image":"https://www.shanruifeng.win/images/wechat/wechat-2247484260-1/cover.jpg","articleSection":"大模型","keywords":"大模型,AI,公众号"}</script><link rel="stylesheet" href="/_astro/_slug_.BNLSuGWh.css"><link rel="stylesheet" href="/_astro/BaseLayout.DKd9XlC3.css"></head><body><a class="skip-link" href="#main">跳到正文</a><header class="site-header" data-pagefind-ignore><div class="container site-header__inner"><a class="brand" href="/" aria-label="中龄程序猿 首页"><span>中龄程序猿</span></a><nav class="nav" id="site-nav" aria-label="主导航"><a class="nav__link" href="/">首页</a><a class="nav__link" href="/archives/">归档</a><a class="nav__link" href="/categories/">分类</a><a class="nav__link" href="/tags/">标签</a><a class="nav__link" href="/about/">关于</a><a class="nav__link" href="/reading/">读书</a><a class="nav__link" href="/love/">爱情</a></nav><div class="header-actions"><a class="icon-button" href="/search/" aria-label="搜索"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg></a><button class="icon-button theme-toggle" type="button" aria-label="切换至深色模式" title="切换至深色模式" data-theme-toggle><span class="theme-toggle__sun"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg></span><span class="theme-toggle__moon"><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg></span></button><button class="icon-button nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="site-nav" data-nav-toggle><svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></svg></button></div></div></header><script type="module">var e=document.querySelector(`[data-nav-toggle]`),t=document.body;e?.addEventListener(`click`,()=>{let n=t.classList.toggle(`nav-open`);e.setAttribute(`aria-expanded`,String(n)),e.setAttribute(`aria-label`,n?`关闭菜单`:`打开菜单`)}),document.querySelectorAll(`#site-nav a`).forEach(n=>{n.addEventListener(`click`,()=>{t.classList.remove(`nav-open`),e?.setAttribute(`aria-expanded`,`false`)})});</script><script type="module">var e=document.documentElement,t=document.querySelector(`[data-theme-toggle]`),n=()=>{let n=e.dataset.theme===`dark`,r=n?`切换至浅色模式`:`切换至深色模式`;t?.setAttribute(`aria-label`,r),t?.setAttribute(`title`,r),document.querySelector(`meta[name="theme-color"]`)?.setAttribute(`content`,n?`#0d1117`:`#ffffff`)};t?.addEventListener(`click`,()=>{let t=e.dataset.theme===`dark`?`light`:`dark`;e.dataset.theme=t,e.style.colorScheme=t;try{localStorage.setItem(`theme`,t)}catch{}n()}),n();</script><main id="main"><article class="article-page" data-pagefind-body><div class="container"><nav class="breadcrumbs" aria-label="面包屑" data-pagefind-ignore><a href="/">首页</a><span class="breadcrumbs__sep" aria-hidden="true">/</span><a href="/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">大模型</a><span class="breadcrumbs__sep" aria-hidden="true">/</span><span class="breadcrumbs__current" aria-current="page">0.5B激活参数，百度把一张2048×2048图写成SVG</span></nav><div class="article-grid"><div class="article-shell"><header class="article-header"><a class="article-header__category" href="/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">大模型</a><h1 class="article-title">0.5B激活参数，百度把一张2048×2048图写成SVG</h1><p class="article-desc">百度Unlimited-SVG把2048×2048图压成1024个视觉token，再用0.5B激活参数逐token生成SVG；复杂图输出可超1万token。我把它迁到Apple Silicon，MLX解码约为MPS的2.8倍。</p><div class="article-meta"><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Aaron</span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M8 2v4"/><path d="M16 2v4"/><rect width="18" height="18" x="3" y="4" rx="2"/><path d="M3 10h18"/></svg><time datetime="2026-12-02T11:53:27.000Z">2026-12-02</time></span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>14 分钟阅读</span><span><svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>大模型 · AI · 公众号</span></div></header><figure class="article-cover"><img src="/images/wechat/wechat-2247484260-1/cover.jpg" alt="0.5B激活参数，百度把一张2048×2048图写成SVG"></figure><details class="article-toc-mobile"><summary>目录<span>9 节</span></summary><ul><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#概述">概述</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#为什么非要写成svg">为什么非要写成SVG</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#它把20482048图压成1057个输入位置">它把2048×2048图压成1057个输入位置</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#64个专家只叫醒6个">64个专家，只叫醒6个</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#长序列才是最难的部分">长序列才是最难的部分</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#我在mac上跑通了它">我在Mac上跑通了它</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#两个看起来成功其实不对的坑">两个看起来成功、其实不对的坑</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#它现在还不能做什么">它现在还不能做什么</a></li><li class="article-toc-mobile__item article-toc-mobile__item--depth-2"><a href="#参考">参考</a></li></ul></details><div class="article-content"><div class="prose"><p><strong>摘要</strong>：百度Unlimited-SVG把2048×2048图压成1024个视觉token，再用0.5B激活参数逐token生成SVG；复杂图输出可超1万token。我把它迁到Apple Silicon，MLX解码约为MPS的2.8倍。</p>
+<h2 id="概述">概述</h2>
+<p>百度Unlimited-SVG把一张2048×2048的图片压成1024个视觉特征，再补上33个二维分隔位置；语言模型只激活约0.5B参数，却要一个token一个token地写出可能超过1万token的SVG。这是百度ERNIE多模态团队在2026年12月开源的项目，官方项目名是Unlimited SVG Works。</p>
+<p>它最值得看的地方，不是“又一个小模型”，而是把图像理解的结果直接变成了可编辑、可渲染的代码。</p>
+<p>我把官方仓库的代码读完，又在M4 Pro上把非官方移植跑通，得到三个判断：</p>
+<ul>
+<li>
+<p>它解决的是视觉结构数字化，不是OCR那种文字数字化；</p>
+</li>
+<li>
+<p>真正的难点在输出端的长序列，不在输入端；</p>
+</li>
+<li>
+<p>它适合图表、示意图和截图，不适合被当成万能矢量化工具。</p>
+</li>
+</ul>
+<p>下面先看它为什么选SVG，再拆视觉压缩、MoE和长序列生成，最后讲portable在Mac上的实测与边界。</p>
+<p><img src="/images/wechat/wechat-2247484260-1/01.png" alt="图片 1"></p>
+<p>Unlimited-SVG整体数据流</p>
+<p><strong>图1｜输入端压缩，输出端拉长</strong>。SAM和CLIP先把图像压成1024个视觉特征，再补上33个分隔位置；语言模型要逐token写出完整SVG。</p>
+<h2 id="为什么非要写成svg">为什么非要写成SVG</h2>
+<p>OCR把文字变成可搜索、可编辑的文本，但它不负责重建图形。一张柱状图，OCR能读出“Q1”“120”，却读不出柱子的位置、颜色、坐标轴和比例关系；一张流程图，OCR能读出框里的字，却读不出箭头、层级和遮挡顺序。</p>
+<p>文本描述的问题更直接：语言擅长命名物体，不擅长钉死形状、坐标、字体和颜色。你写“左边有一个蓝色圆角矩形”，模型无法从这句话里还原出圆角半径、描边宽度和精确位置。</p>
+<p>SVG换了一个思路：把视觉场景写成代码。每个形状、文字和细线都有坐标与颜色，层级还能表达谁在前、谁在后、谁和谁成组。它既能被浏览器渲染，也能被人和程序继续编辑。</p>
+<p>传统的矢量化工具，比如Potrace或Illustrator的图像描摹，也能把位图变成路径，但它们在描边，不在理解。它们能忠实地围出像素边界，却不知道哪几条线应该组成一个按钮、哪块颜色应该是一个图标、哪段文字应该保持可编辑。Unlimited-SVG想做的，是语义级的重建：先判断画面上有什么，再用尽量少的几何元素把它重新组织出来。</p>
+<table>
+<thead>
+<tr>
+<th>表示方式</th>
+<th>保留了什么</th>
+<th>丢了什么</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>自然语言描述</td>
+<td>物体和语义</td>
+<td>精确形状、坐标、颜色</td>
+</tr>
+<tr>
+<td>OCR</td>
+<td>文字和位置框</td>
+<td>图形结构、层级、样式</td>
+</tr>
+<tr>
+<td>位图</td>
+<td>像素</td>
+<td>编辑性、无限缩放</td>
+</tr>
+<tr>
+<td>SVG</td>
+<td>形状、路径、颜色、层级</td>
+<td>需要生成和校验</td>
+</tr>
+</tbody>
+</table>
+<p>这也是为什么SVG适合做多模态模型的输出：它能被浏览器渲染，就能被逐像素检查；渲染结果和原图不一致，错误是看得见的。对模型训练来说，这是一层不依赖人工打标的验证信号。</p>
+<p>但SVG有一个天然代价：长。复杂图片的完整SVG很容易超过1万token，而语言模型每生成一个token都要做一次前向。输入端要压得足够狠，输出端还要解得足够快，这两个约束一起定义了Unlimited-SVG的架构。</p>
+<h2 id="它把20482048图压成1057个输入位置">它把2048×2048图压成1057个输入位置</h2>
+<p>官方给的数字是：2048×2048输入，压缩到1024个vision token。这个“1024”指的是视觉特征网格，不是送进语言模型的全部占位符。</p>
+<p>先把流程拆开：</p>
+<ol>
+<li>
+<p>图片按长边缩放到2048，保持比例，补灰边到2048×2048，不做切tile。透明像素先铺白，避免alpha变成黑底。</p>
+</li>
+<li>
+<p>SAM ViT-B提取局部细节，CLIP-L提取全局语义。</p>
+</li>
+<li>
+<p>两路特征拼成2048维，经过一个线性projector降到1280维。</p>
+</li>
+<li>
+<p>得到32×32的视觉网格，共1024个特征。</p>
+</li>
+<li>
+<p>每个网格行末插入一个<code>image_newline</code>，最后再加一个<code>view_separator</code>。</p>
+</li>
+</ol>
+<p>这里用的是<code>crop_mode=False</code>的全局视图：整张图一次性送进视觉塔，不切局部tile。好处是布局关系完整，文字和线条不会被切碎；代价是2048×2048的图只能压成32×32个格子，每格约64×64像素，密集的小字仍然要靠视觉塔的表征能力硬扛。</p>
+<p>所以真正填进语言模型图像位置的token数是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="plaintext"><code><span class="line"><span>N = (2048 / 16 / 4)^2 + (2048 / 16 / 4) + 1</span></span>
+<span class="line"><span>  = 32^2 + 32 + 1</span></span>
+<span class="line"><span>  = 1057</span></span></code></pre>
+<p>1024个有效视觉特征，加32个行分隔，加1个视图结束符。官方口径说1024个vision token，代码里实际是1057个占位位置，差的33个是二维结构的“标点”。</p>
+<p>这个设计不复杂，但很关键。语言模型本身不知道二维网格的换行在哪里，<code>image_newline</code>把每一行的结束标出来，<code>view_separator</code>告诉它整张图结束了。否则模型看到的是一长串一维token，空间关系只能靠位置编码硬猜。</p>
+<p><img src="/images/wechat/wechat-2247484260-1/02.png" alt="图片 2"></p>
+<p>输入压缩与输出长度对比</p>
+<p><strong>图2｜输入端约1千个位置，输出端可以到1万多token</strong>。同一套模型，真正吃时间的是右边的长序列。</p>
+<p>代码里这一段更能说明问题：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># modeling_unlimitedsvg.py</span></span>
+<span class="line"><span style="color:#E1E4E8">num_queries </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> math.ceil(</span></span>
+<span class="line"><span style="color:#E1E4E8">    (image_size </span><span style="color:#F97583">//</span><span style="color:#E1E4E8"> patch_size) </span><span style="color:#F97583">/</span><span style="color:#E1E4E8"> downsample_ratio</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#6A737D"># 每行补一个换行占位，最后再补一个视图结束符</span></span>
+<span class="line"><span style="color:#E1E4E8">tokenized_image </span><span style="color:#F97583">=</span><span style="color:#E1E4E8"> (</span></span>
+<span class="line"><span style="color:#E1E4E8">    [image_token_id] </span><span style="color:#F97583">*</span><span style="color:#E1E4E8"> num_queries </span><span style="color:#F97583">+</span><span style="color:#E1E4E8"> [image_token_id]</span></span>
+<span class="line"><span style="color:#E1E4E8">) </span><span style="color:#F97583">*</span><span style="color:#E1E4E8"> num_queries</span></span>
+<span class="line"><span style="color:#E1E4E8">tokenized_image </span><span style="color:#F97583">+=</span><span style="color:#E1E4E8"> [image_token_id]</span></span></code></pre>
+<p><code>image_size=2048</code>、<code>patch_size=16</code>、<code>downsample_ratio=4</code>，算出来就是32。每个视觉位置大约对应原图64×64像素。对一张400万像素的图来说，这是非常激进的压缩。</p>
+<p>为什么是SAM加CLIP，而不是只用一个视觉塔？两者看的东西不一样。SAM在局部边界、细线和小字上更强，CLIP更擅长全局语义和布局。把它们拼起来，再做一次线性投影，相当于让语言模型同时拿到“这里有一条细线”和“这是一张什么图”两类信息。</p>
+<p>配置里SAM ViT-B是12层、768宽、12头，CLIP-L是24层、1024宽、16头。SAM的4个global attention block放在第2、5、8、11层，负责把局部特征拉到全局；CLIP则提供更稳定的语义表征。两个塔都不是特别大，难点在于如何把它们的输出对齐到同一个语言模型空间。</p>
+<p>代价是视觉特征维度到了2048，但projector只做一次线性变换，没有堆很深的MLP。从配置看，视觉侧负责“把细节压进1280维”，更多容量放在语言侧。</p>
+<h2 id="64个专家只叫醒6个">64个专家，只叫醒6个</h2>
+<p>视觉前缀只有1057个位置，但输出可能超过1万token。真正决定生成速度的，是语言模型每写一个token要花多少计算。</p>
+<p>Unlimited-SVG的语言侧是DeepSeek-V2风格的MoE。配置里几个关键数字：</p>
+<table>
+<thead>
+<tr>
+<th>项目</th>
+<th>数值</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>总参数</td>
+<td>约3.34B（按6.67GB BF16权重反推）</td>
+</tr>
+<tr>
+<td>每token激活参数</td>
+<td>约0.5B</td>
+</tr>
+<tr>
+<td>层数</td>
+<td>12，首层dense，其余MoE</td>
+</tr>
+<tr>
+<td>routed experts</td>
+<td>64</td>
+</tr>
+<tr>
+<td>shared experts</td>
+<td>2</td>
+</tr>
+<tr>
+<td>每token选中的routed experts</td>
+<td>6</td>
+</tr>
+<tr>
+<td>hidden size / heads</td>
+<td>1280 / 10</td>
+</tr>
+<tr>
+<td>词表 / 上下文</td>
+<td>129280 / 32768</td>
+</tr>
+<tr>
+<td>BF16权重</td>
+<td>6.67GB</td>
+</tr>
+</tbody>
+</table>
+<p>64个routed expert里只选6个，再加2个shared expert，所以每token的计算量远小于总参数。用生活化的话说：模型仓库里有很多专科医生，但每次只叫6个相关科室，外加2个一直在岗的全科医生。</p>
+<p>shared expert不参与路由，每个token都会经过它们，承担比较通用的变换；routed expert才按token内容动态选择。这样既保留了专家分工，又避免每个token都去唤醒全部64个专家。</p>
+<p>配置里<code>first_k_dense_replace=1</code>，第一层仍然走dense MLP，从第二层开始才进入MoE；12层里只有11层需要做专家路由。</p>
+<p>这解释了它为什么能用0.5B激活参数跑长序列：计算按token稀疏激活，不按总参数走。但MoE省的是计算，不是内存。推理时所有专家的权重都要能随机访问，6.67GB的BF16权重仍然要完整装进显存或统一内存。0.5B是计算量，不是权重体积——它能解释“为什么每个token算得快”，不能解释“为什么小显存也能跑”。</p>
+<p>路由本身也有代价。长序列生成时每个token选中的专家可能不同，权重读取不连续；在GPU上还能靠并行和带宽顶住，在Apple Silicon上就要看MLX和Metal的效率。这也是portable单独实现MLX backend时要面对的问题。</p>
+<h2 id="长序列才是最难的部分">长序列才是最难的部分</h2>
+<p>SVG不是一种特殊的向量token，它就是普通文本：标签、属性、坐标、颜色、路径命令，全是语言模型词表里的token。模型不是在“画图”，它是在写一段能被浏览器解释的代码。</p>
+<p>这带来两个结果。</p>
+<p>第一，输出会很长。我们自己的benchmark里，几何图加文字是461个token，柱状图是618个token，复杂照片到了15445个token。官方说复杂图片的完整SVG经常超过1万token，这不是夸张。</p>
+<p>第二，错误会累积。少一个引号、错一个闭合标签，整段SVG就可能无法解析；路径坐标写错一个数字，渲染出来就是另一张图。语言模型没有渲染器做在线反馈，它只能靠训练时见过的代码分布往下写。</p>
+<p>还有一个容易被低估的细节：SVG里的坐标、颜色、透明度、路径参数，在语言模型眼里都是普通token。它不是在连续空间里回归一个点，而是在离散词表里选择下一个符号。这让生成可以流式输出，也让错误变成“一个token接一个token”的连锁反应。</p>
+<p>所以官方示例里有一个很容易被忽略的细节：<code>infer()</code>内部默认<code>max_new_tokens=8192</code>，但README里的Transformers示例把<code>model.generate</code>包了一层，强制改成30000，并把<code>no_repeat_ngram_size</code>设为0、<code>repetition_penalty</code>设为1。原因是复杂SVG经常超过8192，不覆盖这个参数，输出会在中途被截断。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#6A737D"># 官方README的generate包装（节选）</span></span>
+<span class="line"><span style="color:#E1E4E8">kwargs.update(</span></span>
+<span class="line"><span style="color:#FFAB70">    max_new_tokens</span><span style="color:#F97583">=</span><span style="color:#79B8FF">30000</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">    no_repeat_ngram_size</span><span style="color:#F97583">=</span><span style="color:#79B8FF">0</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">    do_sample</span><span style="color:#F97583">=</span><span style="color:#79B8FF">False</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#FFAB70">    repetition_penalty</span><span style="color:#F97583">=</span><span style="color:#79B8FF">1</span><span style="color:#E1E4E8">,</span></span>
+<span class="line"><span style="color:#E1E4E8">)</span></span></code></pre>
+<p>32768的上下文长度也在这里起作用：1057个视觉占位，加上最多30000个输出token，已经接近上限。它不是“随便写多久都行”，而是刚好给复杂SVG留出了一段长窗口。</p>
+<p>对部署来说，长解码也不是免费的。每多一个token，KV cache就多一段；服务端还要把模型常驻、请求串行、临时文件清理这些事情处理好。portable用单请求锁避免并发把内存打爆，代价是吞吐量只有一个请求。</p>
+<p>官方的另一个判断是温度要按图像类型调：CAD、图表、示意图保持0到0.3，自然照片用0.5到0.8。前者要稳定几何和数字，后者要避免重复笔画。这不是调参玄学，而是长序列生成里“确定性”和“多样性”的取舍。</p>
+<h2 id="我在mac上跑通了它">我在Mac上跑通了它</h2>
+<p>官方实现只面向x86-64 Linux、NVIDIA GPU和BF16。模型代码里有12处<code>.cuda()</code>，还有两处<code>autocast("cuda")</code>，直接搬到Mac上跑不起来。</p>
+<p>portable项目做的事情，不是改模型结构，而是把运行链路拆开：</p>
+<ul>
+<li>
+<p>PyTorch MPS backend：把设备、精度、autocast、attention策略收敛到<code>backend.py</code>；</p>
+</li>
+<li>
+<p>MLX backend：用<code>mlx-vlm 0.3.5</code>的DeepSeek-OCR实现重写推理路径；</p>
+</li>
+<li>
+<p>统一CLI：<code>run.py --backend auto|torch|mlx</code>；</p>
+</li>
+<li>
+<p>FastAPI + SSE：把单图推理变成可调用的本地服务；</p>
+</li>
+<li>
+<p>benchmark：用SSIM、边缘、颜色、文字命中率和回归基线评估输出。</p>
+</li>
+</ul>
+<p>服务层不是简单包一层HTTP。模型只加载一次，请求进来后加锁串行执行；SSE每生成一段文本就往前端推一个事件，前端不用等整张SVG写完。对长序列任务，这个体验比一次性返回更实用。</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#6A737D"># torch/MPS服务</span></span>
+<span class="line"><span style="color:#B392F0">.venv/bin/python</span><span style="color:#9ECBFF"> serve.py</span><span style="color:#79B8FF"> --backend</span><span style="color:#9ECBFF"> torch</span><span style="color:#79B8FF"> --port</span><span style="color:#79B8FF"> 8000</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># 一次请求，返回JSON</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -F</span><span style="color:#9ECBFF"> "file=@testdata/bar_chart.png"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  http://127.0.0.1:8000/v1/svg</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># SSE，逐段返回token</span></span>
+<span class="line"><span style="color:#B392F0">curl</span><span style="color:#79B8FF"> -N</span><span style="color:#79B8FF"> -F</span><span style="color:#9ECBFF"> "file=@testdata/bar_chart.png"</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  http://127.0.0.1:8000/v1/svg/stream</span></span></code></pre>
+<p><img src="/images/wechat/wechat-2247484260-1/03.png" alt="图片 3"></p>
+<p>portable的运行时结构</p>
+<p><strong>图3｜官方CUDA路径之外，portable补了MPS、MLX、CLI、服务和评测五层</strong>。模型没变，变的是它能在哪里跑、怎么被调用、怎么被验证。</p>
+<p>MPS这条线最先跑通，但也踩过bf16 autocast的坑；另外checkpoint没有safetensors metadata，加载器会退化为全量<code>state_dict</code>，加载后要立即释放并GC，否则会多占6.7GB并触发swap。</p>
+<p>MLX这条线更麻烦。<code>mlx-vlm 0.3.5</code>能加载权重、能出SVG，但初始输出质量明显不对。逐层对比后，最终定位到5处差异：</p>
+<table>
+<thead>
+<tr>
+<th>问题</th>
+<th>现象</th>
+<th>修法</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>视觉分支条件写错</td>
+<td>模型只看到文本，没看到图</td>
+<td>判断<code>pixel_values[1]</code>而不是<code>pixel_values[0][1]</code></td>
+</tr>
+<tr>
+<td>cache参数类型不对</td>
+<td><code>KVCache</code> 不可下标</td>
+<td>传整个cache列表</td>
+</tr>
+<tr>
+<td>SAM相对位置插值</td>
+<td>SAM cosine只有0.9368</td>
+<td>补<code>align_corners=False</code>的半像素偏移</td>
+</tr>
+<tr>
+<td>CLIP位置编码插值</td>
+<td>CLIP embeddings cosine约0.952</td>
+<td>改用bicubic+antialias</td>
+</tr>
+<tr>
+<td>MLP激活函数用错</td>
+<td>CLIP末层cosine只有0.958</td>
+<td>GELU改成QuickGELU，sigmoid用fp32</td>
+</tr>
+</tbody>
+</table>
+<p>最后一处最隐蔽：输出SVG是合法的，甚至文字也像那么回事，但CLIP末层和PyTorch对不上，projector和首步logits也跟着偏。改成QuickGELU后，CLIP末层cosine到0.9964，projector到0.9969，首步logits到0.9977，top-5从3/5变成5/5。</p>
+<p>这类问题就是“看起来成功、其实不对”。如果只看SVG能不能解析，很容易把它放过去。</p>
+<p>portable在M4 Pro上的实测如下。数据来自我自己的benchmark，不是官方评测：</p>
+<table>
+<thead>
+<tr>
+<th>用例</th>
+<th>MPS</th>
+<th>MLX</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>几何图+文字</td>
+<td>14.2s / SSIM 0.819</td>
+<td>8.1s / SSIM 0.809</td>
+</tr>
+<tr>
+<td>柱状图</td>
+<td>17.0s / SSIM 0.847</td>
+<td>6.5s / SSIM 0.903</td>
+</tr>
+<tr>
+<td>照片</td>
+<td>408.6s / SSIM 0.230</td>
+<td>142.1s / SSIM 0.243</td>
+</tr>
+</tbody>
+</table>
+<p>两个结构化用例的MLX解码大约133到146token/s，MPS大约45到47token/s；照片用例会慢很多。峰值内存MPS约14.16GB，MLX约13.19GB；加载阶段会短时间到18.6GB，因为模型初始化和原始权重会同时存在。</p>
+<p><img src="/images/wechat/wechat-2247484260-1/04.png" alt="图片 4"></p>
+<p>柱状图输入与SVG渲染并排对比</p>
+<p><strong>图4｜左输入，右SVG渲染</strong>。图表是当前最稳的场景；数值和细节仍需人工核对。</p>
+<h2 id="两个看起来成功其实不对的坑">两个看起来成功、其实不对的坑</h2>
+<p>第一个坑是MPS的autocast。</p>
+<p><strong>现象</strong>：命令正常结束，<code>raw.txt</code>里只有一小段<code>&#x3C;svg xmlns="http://www.w3.org/2000</code>，没有闭合标签。
+<strong>原因</strong>：MPS上的bf16 autocast让解码数值漂移，模型提前输出EOS。
+<strong>正确做法</strong>：MPS关闭autocast，权重保持bf16；portable的backend已经强制这样做。</p>
+<p>第二个坑是MLX的QuickGELU。</p>
+<p><strong>现象</strong>：SVG能解析，结构也像样，但文字和布局偶尔不对；单看输出很难判断是模型能力问题还是移植问题。
+<strong>原因</strong>：MLX实现用了GELU，PyTorch用的是QuickGELU，而且sigmoid在bf16下精度不够。
+<strong>正确做法</strong>：重新跑<code>.venv-mlx/bin/python mlx_patch.py</code>，再用parity脚本确认CLIP末层cosine在0.996以上。不要只看“有没有输出SVG”。</p>
+<p>跑通的最短路径：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="bash"><code><span class="line"><span style="color:#B392F0">git</span><span style="color:#9ECBFF"> clone</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#9ECBFF">  https://github.com/aaronshan/unlimited-svg-portable.git</span></span>
+<span class="line"><span style="color:#79B8FF">cd</span><span style="color:#9ECBFF"> unlimited-svg-portable</span></span>
+<span class="line"><span style="color:#B392F0">./setup.sh</span></span>
+<span class="line"><span style="color:#B392F0">./setup_mlx.sh</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># PyTorch/MPS</span></span>
+<span class="line"><span style="color:#B392F0">.venv/bin/python</span><span style="color:#9ECBFF"> run.py</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --image</span><span style="color:#9ECBFF"> testdata/bar_chart.png</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --out</span><span style="color:#9ECBFF"> outputs/chart</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --backend</span><span style="color:#9ECBFF"> torch</span></span>
+<span class="line"></span>
+<span class="line"><span style="color:#6A737D"># MLX</span></span>
+<span class="line"><span style="color:#B392F0">.venv-mlx/bin/python</span><span style="color:#9ECBFF"> run.py</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --image</span><span style="color:#9ECBFF"> testdata/bar_chart.png</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --out</span><span style="color:#9ECBFF"> outputs/chart-mlx</span><span style="color:#79B8FF"> \</span></span>
+<span class="line"><span style="color:#79B8FF">  --backend</span><span style="color:#9ECBFF"> mlx</span></span></code></pre>
+<p>判断成功的标准不是“终端没报错”，而是：</p>
+<pre class="astro-code github-dark" style="background-color:#24292e;color:#e1e4e8; overflow-x: auto; white-space: pre-wrap; word-wrap: break-word;" tabindex="0" data-language="python"><code><span class="line"><span style="color:#E1E4E8">test </span><span style="color:#F97583">-</span><span style="color:#E1E4E8">s outputs</span><span style="color:#F97583">/</span><span style="color:#E1E4E8">chart</span><span style="color:#F97583">/</span><span style="color:#E1E4E8">output.svg</span></span>
+<span class="line"><span style="color:#E1E4E8">.venv</span><span style="color:#F97583">/</span><span style="color:#79B8FF">bin</span><span style="color:#F97583">/</span><span style="color:#E1E4E8">python </span><span style="color:#F97583">-</span><span style="color:#F97583"> &#x3C;&#x3C;</span><span style="color:#9ECBFF">'PY'</span></span>
+<span class="line"><span style="color:#F97583">from</span><span style="color:#E1E4E8"> xml.etree </span><span style="color:#F97583">import</span><span style="color:#E1E4E8"> ElementTree </span><span style="color:#F97583">as</span><span style="color:#79B8FF"> ET</span></span>
+<span class="line"><span style="color:#79B8FF">ET</span><span style="color:#E1E4E8">.parse(</span><span style="color:#9ECBFF">"outputs/chart/output.svg"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#79B8FF">print</span><span style="color:#E1E4E8">(</span><span style="color:#9ECBFF">"svg ok"</span><span style="color:#E1E4E8">)</span></span>
+<span class="line"><span style="color:#79B8FF">PY</span></span></code></pre>
+<p>再看<code>stats.json</code>里的<code>svg_ok</code>和<code>generated_tokens</code>。如果只有<code>raw.txt</code>没有<code>output.svg</code>，通常是token预算不够或者输出不完整，先把<code>max_new_tokens</code>调大，再检查是否触发了EOS。</p>
+<p>官方路径需要x86-64 Linux、NVIDIA GPU和CUDA版PyTorch；我没有CUDA机器，所以这里只给已经在M4 Pro上跑通的portable命令。官方Transformers和vLLM命令在<code>repo/README.md</code>里，环境不对不要硬套。</p>
+<h2 id="它现在还不能做什么">它现在还不能做什么</h2>
+<p>第一，它不是精确矢量化工具。</p>
+<p>我们的照片用例SSIM只有0.243，输出更像风格化矢量插画，不是对原图的忠实重建。图表能到0.903，是因为线条、文字和色块本来就适合用几何元素表达。把Logo、CAD图、工程图直接丢进去，结果不能拿来交付。</p>
+<p>第二，它没有OCR层。</p>
+<p>模型可能把文字写成<code>&#x3C;text></code>，也可能转成路径。前者可搜索、可编辑，后者只是一段形状。要做文档级应用，仍然需要OCR、布局分析和人工校验，SVG只是图形层。</p>
+<p>第三，长输出会带来时延和截断。</p>
+<p>复杂照片在M4 Pro上要142秒，MPS要408秒；这不是“实时”。官方说模型能在超过1万token后继续生成，但“能继续”和“在消费级机器上实时”是两件事。超过30000token预算，输出会被截断，需要分块或提高预算。</p>
+<p>第四，官方还没有公开完整技术报告和统一benchmark。</p>
+<p>项目页给了架构和案例，但没有一套可复现的公开评测。我文章里的SSIM、cosine和耗时都来自portable仓库的自建benchmark，只能说明这条移植路径的表现，不能拿来和GPT、Claude、Gemini的SVG能力做直接排名。</p>
+<p>第五，渲染校验只能证明“看起来像”，不能证明结构正确。</p>
+<p>SVG能解析、能渲染，只说明语法没坏；文字可能被转成了路径，图层可能是一堆没有语义的<code>path</code>，改一个颜色要动几十条命令。要做到可维护，还得补OCR、图层命名、元素分组和人工校正。这不是模型一个人能完成的事。</p>
+<p>第六，硬件和移动端还没到位。</p>
+<p>BF16权重6.67GB，M4 Pro 24GB能跑，16GB机器要用<code>low-mem</code>，但文字和细几何会退化。4-bit量化、KV cache上限、iPad/iPhone真机都还没有验证。模型还用<code>trust_remote_code=True</code>加载自定义代码，生产环境要审阅并固定上游revision。</p>
+<p>官方目前只放了项目页和推理代码，技术报告还没发布。训练数据、数据配比、是否做过渲染反馈、SVG语法修正策略，这些都没有公开。对使用者来说，能复现推理，但不能据此推断它在域外图像上的可靠性。</p>
+<p>所以它最适合的场景，是“需要改图、复用图、做变体”的扁平图形：</p>
+<table>
+<thead>
+<tr>
+<th>适合</th>
+<th>不适合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>图表、示意图、截图转可编辑SVG</td>
+<td>精确Logo、商标、CAD、工程图</td>
+</tr>
+<tr>
+<td>白板、草图转矢量草稿</td>
+<td>法律、医疗等高风险图像</td>
+</tr>
+<tr>
+<td>扁平插画、图标、海报元素</td>
+<td>照片级忠实重建</td>
+</tr>
+<tr>
+<td>设计Agent的中间表示</td>
+<td>无人校验的批量生产</td>
+</tr>
+</tbody>
+</table>
+<p>如果要做产品，我会先切图表和示意图：输入一张报告截图，OCR提取标题和数值，SVG重建图形，人工确认数据，再导出可编辑图表。这个链路需求明确、结果可验证，也最能体现SVG相对于PNG和OCR的独特价值。</p>
+<h2 id="参考">参考</h2>
+<ul>
+<li>
+<p>官方仓库：<a href="https://github.com/baidu/Unlimited-SVG">https://github.com/baidu/Unlimited-SVG</a></p>
+</li>
+<li>
+<p>官方项目页：<a href="https://unlimited-svg.github.io/">https://unlimited-svg.github.io/</a></p>
+</li>
+<li>
+<p>模型配置：<code>model/config.json</code>（12层、64 experts、top-6）</p>
+</li>
+<li>
+<p>视觉拼装与推理：<code>model_code/modeling_unlimitedsvg.py</code></p>
+</li>
+<li>
+<p>portable仓库：<a href="https://github.com/aaronshan/unlimited-svg-portable">https://github.com/aaronshan/unlimited-svg-portable</a></p>
+</li>
+<li>
+<p>MLX对齐记录：<code>docs/MLX-SPIKE.md</code></p>
+</li>
+</ul>
+<p>你更愿意先把哪类图转成SVG：图表、白板，还是商品图？评论区聊聊。</p>
+<blockquote>
+<p>我是 Aaron，10 年算法工程经验，每周拆一个 AI 新东西的实现细节。 关注「AI 拆解猿」，每周拆一个 AI 协议、框架、源码或架构，直到你能自己动手。</p>
+</blockquote></div><div class="article-source" data-pagefind-ignore>本文首发于微信公众号。原文：<a href="https://mp.weixin.qq.com/s/UwPrg0QoNVb3wY1oAKJrCQ" target="_blank" rel="noopener noreferrer">查看原文</a></div><div class="article-promo" data-pagefind-ignore><img src="/images/wechat-search-banner.png" alt="微信搜一搜 AI拆解猿" width="640" height="233" loading="lazy"></div><div class="article-tags" data-pagefind-ignore><a class="tag" href="/tags/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">大模型</a><a class="tag" href="/tags/AI/">AI</a><a class="tag" href="/tags/%E5%85%AC%E4%BC%97%E5%8F%B7/">公众号</a></div><nav class="article-nav" aria-label="上一篇和下一篇" data-pagefind-ignore><span></span><a class="article-nav__item article-nav__item--next" href="/2026/11/27/wechat-2247484251-1/"><span class="article-nav__label">下一篇</span><span class="article-nav__title">12k星的AI家教项目：我们能学到什么</span></a></nav><section class="related" data-pagefind-ignore><h2 class="related__title">相关阅读</h2><ul class="related__list"><li class="related__item"><a class="related__category" href="/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">大模型</a><a class="related__link" href="/2026/11/27/wechat-2247484251-1/">12k星的AI家教项目：我们能学到什么</a><span class="related__date">2026-11-27</span></li><li class="related__item"><a class="related__category" href="/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">大模型</a><a class="related__link" href="/2026/11/20/wechat-2247484242-1/">没卡怎么研究大模型，那篇5600赞回答三分之一过时了</a><span class="related__date">2026-11-20</span></li><li class="related__item"><a class="related__category" href="/categories/%E5%A4%A7%E6%A8%A1%E5%9E%8B/">大模型</a><a class="related__link" href="/2026/11/18/wechat-2247484232-1/">Agent该买还是该造，先看数据能不能出内网</a><span class="related__date">2026-11-18</span></li></ul></section><section class="comments" data-pagefind-ignore><h2 class="comments__title">评论</h2><div class="giscus" data-giscus data-config="{&quot;repo&quot;:&quot;aaronshan/aaronshan.github.io&quot;,&quot;repoId&quot;:&quot;MDEwOlJlcG9zaXRvcnk3NTM1Mzk1OA==&quot;,&quot;category&quot;:&quot;Announcements&quot;,&quot;categoryId&quot;:&quot;DIC_kwDOBH3PZs4DLj3h&quot;,&quot;mapping&quot;:&quot;pathname&quot;,&quot;inputPosition&quot;:&quot;bottom&quot;,&quot;lang&quot;:&quot;zh-CN&quot;}"></div><script>
+      (() => {
+        const mount = document.querySelector('[data-giscus]');
+        if (!mount) return;
+
+        const config = JSON.parse(mount.dataset.config || '{}');
+        const theme = () =>
+          document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+        let loaded = false;
+
+        const load = () => {
+          if (loaded) return;
+          loaded = true;
+
+          const script = document.createElement('script');
+          script.src = 'https://giscus.app/client.js';
+          script.async = true;
+          script.crossOrigin = 'anonymous';
+
+          const attrs = {
+            'data-repo': config.repo,
+            'data-repo-id': config.repoId,
+            'data-category': config.category,
+            'data-category-id': config.categoryId,
+            'data-mapping': config.mapping || 'pathname',
+            'data-strict': '0',
+            'data-reactions-enabled': '1',
+            'data-emit-metadata': '0',
+            'data-input-position': config.inputPosition || 'top',
+            'data-theme': theme(),
+            'data-lang': config.lang || 'zh-CN',
+            'data-loading': 'lazy',
+          };
+
+          Object.entries(attrs).forEach(([key, value]) => script.setAttribute(key, value));
+          mount.appendChild(script);
+        };
+
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(
+            (entries) => {
+              if (entries.some((entry) => entry.isIntersecting)) {
+                observer.disconnect();
+                load();
+              }
+            },
+            { rootMargin: '300px 0px' }
+          );
+          observer.observe(mount);
+        } else {
+          load();
+        }
+
+        new MutationObserver(() => {
+          const frame = document.querySelector('iframe.giscus-frame');
+          frame?.contentWindow?.postMessage(
+            { giscus: { setConfig: { theme: theme() } } },
+            'https://giscus.app'
+          );
+        }).observe(document.documentElement, {
+          attributes: true,
+          attributeFilter: ['data-theme'],
+        });
+      })();
+    </script></section></div></div><aside class="toc" aria-label="文章目录" data-pagefind-ignore><div class="toc__title">目录</div><ul class="toc__list"><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#概述">概述</a></li><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#为什么非要写成svg">为什么非要写成SVG</a></li><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#它把20482048图压成1057个输入位置">它把2048×2048图压成1057个输入位置</a></li><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#64个专家只叫醒6个">64个专家，只叫醒6个</a></li><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#长序列才是最难的部分">长序列才是最难的部分</a></li><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#我在mac上跑通了它">我在Mac上跑通了它</a></li><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#两个看起来成功其实不对的坑">两个看起来成功、其实不对的坑</a></li><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#它现在还不能做什么">它现在还不能做什么</a></li><li class="toc__item toc__item--depth-2"><a class="toc__link" href="#参考">参考</a></li></ul></aside><script type="module">var e=Array.from(document.querySelectorAll(`.toc__link`)),t=e.map(e=>{let t=decodeURIComponent(e.hash.slice(1));return document.getElementById(t)}).filter(e=>!!e);if(t.length>0){let n=t=>{e.forEach(e=>{e.classList.toggle(`is-active`,decodeURIComponent(e.hash.slice(1))===t)})},r=new IntersectionObserver(e=>{let t=e.filter(e=>e.isIntersecting).sort((e,t)=>e.boundingClientRect.top-t.boundingClientRect.top);t[0]?.target.id&&n(t[0].target.id)},{rootMargin:`-96px 0px -70% 0px`,threshold:[0,1]});t.forEach(e=>r.observe(e))}</script></div></div></article></main><footer class="site-footer" data-pagefind-ignore><div class="container"><p class="footer-line">© 2026 Aaron · 保留所有权利 · Powered by Astro</p></div></footer><button class="back-to-top" type="button" aria-label="回到顶部" data-back-to-top><svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></button><script type="module">var e=document.querySelector(`[data-back-to-top]`),t=()=>{e?.classList.toggle(`is-visible`,window.scrollY>640)};window.addEventListener(`scroll`,t,{passive:!0}),t(),e?.addEventListener(`click`,()=>{window.scrollTo({top:0,behavior:`smooth`})});</script></body></html><script type="module">document.querySelectorAll(`.prose pre`).forEach(e=>{let t=document.createElement(`button`);t.type=`button`,t.className=`copy-button`,t.textContent=`复制`,t.setAttribute(`aria-label`,`复制代码`),t.addEventListener(`click`,async()=>{let n=e.querySelector(`code`)?.textContent||e.textContent||``;try{await navigator.clipboard.writeText(n),t.textContent=`已复制`,t.classList.add(`is-copied`),window.setTimeout(()=>{t.textContent=`复制`,t.classList.remove(`is-copied`)},1600)}catch{t.textContent=`复制失败`}}),e.appendChild(t)});</script>
